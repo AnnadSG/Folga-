@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Regras em vigor hoje</h1>
+  {% if current %}
+  <p style="margin:6px 0"><b>{{ current.name }}</b> <span class="tag current">em vigor</span></p>
+  <p class="mut">Desde {{ current.valid_from.strftime('%d/%m/%Y') }}{% if current.valid_to %} até {{ current.valid_to.strftime('%d/%m/%Y') }}{% endif %} · {{ current.source }}</p>
+  {% else %}<p class="flash bad">Não há regras publicadas para hoje — a app usa os valores de origem.</p>{% endif %}
+  <p class="mut">Leitura de recibos no servidor: <b>{{ 'ativa' if reader else 'desligada (falta ANTHROPIC_API_KEY)' }}</b></p>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Versões das regras</h2></div>
+  <p class="mut">Para alterar regras: abre a versão em vigor → <b>Duplicar</b> → muda os valores e a data de início → <b>Publicar</b>. A app escolhe automaticamente a versão certa para a data de cada simulação.</p>
+  <table>
+    <tr><th>Nome</th><th>Estado</th><th>Vigência</th><th></th></tr>
+    {% for s in sets %}
+    <tr>
+      <td><a href="/admin/rules/{{ s.id }}">{{ s.name }}</a></td>
+      <td><span class="tag {{ s.status }}">{{ {'draft':'rascunho','published':'publicado','archived':'arquivado'}[s.status] }}</span>{% if current and current.id == s.id %} <span class="tag current">hoje</span>{% endif %}</td>
+      <td class="mut">{{ s.valid_from.strftime('%d/%m/%Y') }} → {{ s.valid_to.strftime('%d/%m/%Y') if s.valid_to else 'sem fim' }}</td>
+      <td style="text-align:right"><a class="btn ghost" href="/admin/rules/{{ s.id }}">{{ 'Editar' if s.status=='draft' else 'Ver' }}</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Anúncios na app</h2>
+  <form method="post" action="/admin/announcements" class="grid" style="align-items:end">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div><label>Título</label><input name="title" required maxlength="160" placeholder="Novas tabelas salariais em vigor"></div>
+    <div><label>Texto</label><input name="body" placeholder="Opcional"></div>
+    <div><label>Tipo</label><select name="level"><option value="info">Informação</option><option value="warn">Aviso</option></select></div>
+    <div><button class="btn g">Publicar anúncio</button></div>
+  </form>
+  {% if anns %}<table style="margin-top:12px">
+    {% for a in anns %}<tr><td><b>{{ a.title }}</b><div class="mut">{{ a.body }}</div></td><td><span class="tag {{ 'published' if a.active else '' }}">{{ 'ativo' if a.active else 'inativo' }}</span></td>
+    <td style="text-align:right;white-space:nowrap">
+      <form class="inline" method="post" action="/admin/announcements/{{ a.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost">{{ 'Desativar' if a.active else 'Ativar' }}</button></form>
+      <form class="inline" method="post" action="/admin/announcements/{{ a.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red">Apagar</button></form>
+    </td></tr>{% endfor %}
+  </table>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Histórico de alterações</h2>
+  <table>{% for l in log %}<tr><td class="mut" style="white-space:nowrap">{{ l.at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ l.action }} · {{ l.entity }}{% if l.entity_id %} #{{ l.entity_id }}{% endif %}</td><td class="mut">{{ l.detail }}</td></tr>{% else %}<tr><td class="mut">Sem alterações.</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+# Render Blueprint — serviço web gratuito. A base de dados fica no Neon (grátis, sem prazo).
+services:
+  - type: web
+    name: folgaplus
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL        # connection string do Neon
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ALLOWED_ORIGINS     # ex.: https://folgaplus.pages.dev
+        sync: false
+      - key: APP_URL             # ex.: https://folgaplus.pages.dev
+        sync: false
+      - key: ANTHROPIC_API_KEY   # opcional
+        sync: false

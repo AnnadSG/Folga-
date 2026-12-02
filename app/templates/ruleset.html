@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ rs.name }}{% endblock %}
+{% set ro = rs.status != 'draft' %}
+{% block content %}
+<p><a href="/admin">← Painel</a></p>
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h1>{{ rs.name }}</h1>
+    <span class="tag {{ rs.status }}">{{ {'draft':'rascunho','published':'publicado','archived':'arquivado'}[rs.status] }}</span>
+  </div>
+  {% if ro %}<p class="mut">Versões publicadas não se editam, para que as simulações antigas continuem coerentes. Duplica para criar uma nova versão.</p>{% endif %}
+  <div class="row">
+    <form class="inline" method="post" action="/admin/rules/{{ rs.id }}/duplicate"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost">Duplicar</button></form>
+    {% if rs.status == 'draft' %}
+      <form class="inline" method="post" action="/admin/rules/{{ rs.id }}/publish" onsubmit="return confirm('Publicar? A app passa a usar estas regras a partir de {{ rs.valid_from.strftime('%d/%m/%Y') }}.')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn g">Publicar</button></form>
+      <form class="inline" method="post" action="/admin/rules/{{ rs.id }}/delete" onsubmit="return confirm('Apagar este rascunho?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red">Apagar rascunho</button></form>
+    {% elif rs.status == 'published' %}
+      <form class="inline" method="post" action="/admin/rules/{{ rs.id }}/archive" onsubmit="return confirm('Arquivar? A app deixa de usar esta versão.')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn red">Arquivar</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if diff %}
+<div class="card">
+  <h2>Diferenças face à versão em vigor nessa data ({{ base.name }})</h2>
+  <table class="diff"><tr><th>Campo</th><th>Antes</th><th>Agora</th></tr>
+  {% for k, a, b in diff %}<tr><td><code>{{ k }}</code></td><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+
+<form method="post" action="/admin/rules/{{ rs.id }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="card">
+  <h2>Identificação</h2>
+  <div class="grid">
+    <div><label>Nome</label><input name="name" value="{{ rs.name }}" {{ 'disabled' if ro }}></div>
+    <div><label>Em vigor desde</label><input type="date" name="valid_from" value="{{ rs.valid_from.isoformat() }}" {{ 'disabled' if ro }}></div>
+    <div><label>Até (vazio = sem fim)</label><input type="date" name="valid_to" value="{{ rs.valid_to.isoformat() if rs.valid_to else '' }}" {{ 'disabled' if ro }}></div>
+  </div>
+  <label>Fonte (documento e cláusulas)</label><textarea name="source" rows="2" {{ 'disabled' if ro }}>{{ rs.source }}</textarea>
+  <label>Notas internas / o que mudou</label><textarea name="notes" rows="2" {{ 'disabled' if ro }}>{{ rs.notes }}</textarea>
+</div>
+
+<div class="card">
+  <h2>Percentagens, limites e valores</h2>
+  <table>
+    <tr><th>Regra</th><th>Valor</th><th>Unidade</th><th>Origem</th></tr>
+    {% for k, label, unit, src in scalars %}
+    <tr><td>{{ label }}</td>
+      <td><input class="n" name="{{ k }}" inputmode="decimal" value="{{ ('%g' % (d[k]*100)) if k in pct else ('%g' % d[k]) }}" {{ 'disabled' if ro }}></td>
+      <td class="mut">{{ unit }}</td><td class="mut">{{ src }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Per diem (€/dia) — tabela A-3.2</h2>
+  <table>
+    <tr><th>Função</th>{% for f in fleets %}<th>{{ f }} · A</th><th>{{ f }} · B</th>{% endfor %}</tr>
+    {% for r in ranks %}<tr><td><b>{{ r }}</b></td>
+      {% for f in fleets %}{% for t in ['A','B'] %}<td><input class="n" style="width:84px" name="pd__{{ r }}__{{ f }}__{{ t }}" value="{{ '%g' % d.per_diem[r][f][t] }}" {{ 'disabled' if ro }}></td>{% endfor %}{% endfor %}
+    </tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Plafonds Block-pay / Duty-pay (hh:mm) — tabela 3.1</h2>
+  <table>
+    <tr><th>Dias do mês</th>{% for g in groups %}{% for k in ['duty','block'] %}<th>{{ g }} {{ k }} L1</th><th>L2</th>{% endfor %}{% endfor %}</tr>
+    {% for day in days %}<tr><td><b>{{ day }}</b></td>
+      {% for g in groups %}{% for k in ['duty','block'] %}{% for i in [0,1] %}
+      <td><input class="n" style="width:80px" name="pl__{{ g }}__{{ k }}__{{ day }}__{{ i }}" value="{{ d.plafonds[g][k][day][i] }}" {{ 'disabled' if ro }}></td>
+      {% endfor %}{% endfor %}{% endfor %}
+    </tr>{% endfor %}
+  </table>
+</div>
+{% if not ro %}<p><button class="btn" style="padding:12px 22px">Guardar rascunho</button></p>{% endif %}
+</form>
+{% endblock %}

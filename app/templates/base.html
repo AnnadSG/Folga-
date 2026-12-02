@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}Admin{% endblock %} · Folga+</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#0f1b2d;--mut:#5d6b80;--line:#e3e8ef;--navy:#0b1f3a;--navy2:#13305a;--acc:#13a36e;--bad:#c62f3a;--warn:#c77700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+header .r{display:flex;gap:12px;align-items:center;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,27,45,.05),0 4px 14px rgba(15,27,45,.04)}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600;border-top:0}
+input,select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--navy2)}
+input[readonly],input:disabled,textarea:disabled{background:#f5f7fa;color:#55606f}
+input.n{width:110px;text-align:right;font-family:ui-monospace,monospace}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:9px 14px;font:600 14px inherit;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none}
+.btn.g{background:var(--acc)}.btn.ghost{background:#eaf1fb;color:var(--navy2)}.btn.red{background:#fdecee;color:var(--bad)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#eef1f5;color:var(--mut)}
+.tag.published{background:#e6f6ef;color:#0c6a47}.tag.draft{background:#fff4e0;color:#7a4a00}.tag.current{background:var(--navy);color:#fff}
+.flash{border-radius:10px;padding:10px 14px;margin-bottom:14px;background:#e6f6ef;color:#0c6a47}
+.flash.bad{background:#fdecee;color:#8a1f28}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+form.inline{display:inline}
+.diff td:nth-child(2){color:var(--bad);text-decoration:line-through}.diff td:nth-child(3){color:#0c6a47;font-weight:600}
+code{font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<header><a href="/admin">Folga+ · Admin</a>
+{% if request.session.get('admin') %}<div class="r"><a href="{{ app_url }}" style="font-size:13px;font-weight:600">Abrir app ↗</a>
+<form class="inline" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost" style="padding:6px 10px">Sair</button></form></div>{% endif %}
+</header>
+<main>
+{% if flash %}<div class="flash {{ flash.kind }}">{{ flash.msg }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

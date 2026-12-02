@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folga+ · Simulador salarial PNT</title>
+<!--PWA-->
+<!--CONFIG-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --card:#fff; --ink:#0f1b2d; --mut:#5d6b80; --line:#e3e8ef;
+  --navy:#0b1f3a; --navy2:#13305a; --acc:#13a36e; --acc-soft:#e6f6ef;
+  --warn:#c77700; --warn-soft:#fff4e0; --bad:#c62f3a; --bad-soft:#fdecee; --info-soft:#eaf1fb;
+  --r:16px; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 18px 22px}
+header .brand{display:flex;align-items:center;gap:10px}
+header .logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+header h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em}
+header p{margin:2px 0 0;font-size:12.5px;opacity:.75}
+header .sync{margin-top:12px;font-size:11.5px;opacity:.7;display:flex;align-items:center;gap:6px}
+header .dot{width:7px;height:7px;border-radius:50%;background:#7a8ba3}
+header .dot.on{background:#3fe0a0}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,27,45,.05),0 4px 14px rgba(15,27,45,.04)}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:700}
+.card .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--navy2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 14px;font:600 15px Inter,sans-serif;cursor:pointer;background:var(--navy);color:#fff;width:100%}
+.btn.ghost{background:var(--info-soft);color:var(--navy2)}
+.btn.sm{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.green{background:var(--acc)}
+.row{display:flex;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.mono{font-family:var(--mono)}
+.day{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.day.off{border-color:#bfe6d4;background:linear-gradient(0deg,#fbfefc,#fbfefc)}
+.day-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.day-h b{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.off.on{background:var(--acc);border-color:var(--acc)}
+.x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px}
+.total{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff}
+.total .big{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+.total .range{font-size:13px;opacity:.8}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line .l{font-size:14px}.line .l small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.line .v{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:14px}
+.alert{border-radius:12px;padding:11px 12px;font-size:13.5px;margin:10px 0}
+.alert.warn{background:var(--warn-soft);color:#7a4a00}
+.alert.bad{background:var(--bad-soft);color:#8a1f28}
+.alert.ok{background:var(--acc-soft);color:#0c6a47}
+.alert.info{background:var(--info-soft);color:#173d70}
+.meter{margin:10px 0 4px}
+.meter .bar{height:10px;border-radius:99px;background:#e9edf3;overflow:hidden}
+.meter .fill{height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.meter .fill.w{background:var(--warn)}.meter .fill.b{background:var(--bad)}
+.meter .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.comp{padding:12px 0;border-top:1px solid var(--line)}
+.comp:first-child{border-top:0}
+.comp .code{font-family:var(--mono);font-size:11px;color:var(--mut);background:#f0f3f7;border-radius:6px;padding:2px 6px;margin-right:6px}
+.comp p{margin:6px 0 0;color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.tag.ok{background:var(--acc-soft);color:#0c6a47}.tag.w{background:var(--warn-soft);color:#7a4a00}.tag.b{background:var(--bad-soft);color:#8a1f28}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px Inter,sans-serif;color:#8592a6;cursor:pointer;padding:4px 0}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--navy)}
+.inv{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.small{font-size:12.5px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:640px}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.toggle input{width:auto;transform:scale(1.3)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t td{padding:8px 0;border-top:1px solid var(--line)}
+table.t td:last-child{text-align:right;font-family:var(--mono);font-weight:600}
+details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.upl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.upl label{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px dashed #b9c4d4;border-radius:14px;padding:16px 8px;font-weight:600;font-size:14px;color:var(--navy2);cursor:pointer;background:#f8fafc}
+.upl input{display:none}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.thumbs img{height:84px;border-radius:8px;border:1px solid var(--line)}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.sl:first-child{border-top:0}
+.sl .d{font-size:14px}.sl .d .code{font-family:var(--mono);font-size:11px;color:var(--mut);background:#f0f3f7;border-radius:6px;padding:1px 5px;margin-right:5px}
+.sl .a{font-family:var(--mono);font-weight:600;text-align:right;font-size:14px}
+.sl .n{grid-column:1/-1;font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sl.desc .a{color:var(--mut)}
+.spin{width:18px;height:18px;border:2.5px solid #cfd8e6;border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></div>
+    <div><h1>Folga+</h1><p>Simulador salarial PNT · estimativas não oficiais</p></div>
+  </div>
+  <div class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">A carregar…</span></div>
+</header>
+
+<main>
+<!-- ============ SIMULAR ============ -->
+<section class="view on" id="v-sim">
+  <div id="annBox"></div>
+  <div class="chips" id="simMode" style="margin:0 0 12px">
+    <button class="chip on" data-m="invite">Convite em folga</button>
+    <button class="chip" data-m="month">Mês pela escala</button>
+  </div>
+  <div id="simInvite">
+  <div class="card">
+    <h2>Convite em folga</h2>
+    <p class="sub">Adiciona os dias da rotação. Indica se cada dia era <b>OFF no planeamento</b>, o que fazes nesse dia e o <b>duty</b> (apresentação até 30 min após imobilização).</p>
+    <div class="grid2">
+      <div><label class="f">Primeiro dia</label><input type="date" id="startDate"></div>
+      <div><label class="f">Nº de dias</label><select id="nDays"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="exampleBtn">Carregar exemplo LIS→OPO→GRU</button></div>
+  </div>
+  <div id="days"></div>
+
+  <div class="card">
+    <details>
+      <summary>Também neste mês (opcional)</summary>
+      <div class="grid2">
+        <div><label class="f">Block previsto no mês</label><input id="blockMonth" inputmode="decimal" placeholder="ex: 72:30"></div>
+        <div><label class="f">Duty previsto no mês</label><input id="dutyMonth" inputmode="decimal" placeholder="ex: 110:00"></div>
+      </div>
+      <label class="f">Dias de férias cedidos (máx. 4/ano)</label><input id="vacDays" type="number" min="0" max="4" inputmode="numeric" placeholder="0">
+      <p class="small" style="margin-top:8px">Introduz block e duty <b>sem</b> as horas do convite: o trabalho em folga pago pela 13-B não conta para os plafonds (RRRGS 13.ª-B n.º 5). Paga-se o mais favorável entre BlockPay e DutyPay.</p>
+    </details>
+  </div>
+
+  <div id="result"></div>
+  </div>
+
+  <div id="simMonth" style="display:none">
+    <div class="card">
+      <h2>Salário do mês pela escala</h2>
+      <p class="sub">Envia o planeamento do mês (captura do Portal DOV, foto ou PDF). A app lê cada dia e estima o recibo seguinte com as regras em vigor.</p>
+      <div class="grid2">
+        <div><label class="f">Mês</label><select id="rosterMonth"></select></div>
+        <div><label class="f">Ano</label><input id="rosterYear" type="number" inputmode="numeric"></div>
+      </div>
+      <div class="upl">
+        <label><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto<input type="file" accept="image/*" capture="environment" id="rosterCam"></label>
+        <label><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Captura ou PDF<input type="file" accept="image/*,application/pdf" multiple id="rosterFile"></label>
+      </div>
+      <div id="rosterRead"></div>
+      <p class="small" style="margin:10px 0 0"><a href="#" id="rosterDemo">Ver exemplo</a> · <a href="#" id="rosterClear">Limpar mês</a> · Toca num dia para o corrigir ou preencher.</p>
+    </div>
+    <div class="card">
+      <div class="row sp"><h2>Dias</h2><span class="small">marca os que <b>eram OFF</b></span></div>
+      <div id="rosterDays"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div><label class="f">Total Block do mês (credit)</label><input id="rosterBlock" inputmode="decimal" placeholder="soma dos dias"></div>
+        <div><label class="f">Total Duty do mês (credit)</label><input id="rosterDuty" inputmode="decimal" placeholder="soma dos dias"></div>
+      </div>
+    </div>
+    <div id="rosterResult"></div>
+  </div>
+</section>
+
+<!-- ============ SALÁRIO ============ -->
+<section class="view" id="v-sal">
+  <div class="card total">
+    <div class="small" style="color:#cfd8e6">Remuneração base mensal (RB)</div>
+    <div class="big mono" id="rbBig">—</div>
+    <div class="range">RB = VB + VE + VS · RRRGS cláusula 2.ª</div>
+  </div>
+  <div class="card">
+    <h2>Componentes fixas</h2>
+    <div id="fixedComps"></div>
+  </div>
+  <div class="card">
+    <h2>Quanto vale cada unidade extra</h2>
+    <p class="sub">Calculado com o teu VB atual.</p>
+    <table class="t" id="unitTable"></table>
+  </div>
+  <div class="card">
+    <h2>Componentes variáveis no recibo</h2>
+    <div id="varComps"></div>
+  </div>
+</section>
+
+<!-- ============ RECIBO ============ -->
+<section class="view" id="v-rec">
+  <div class="card">
+    <h2>Conferir recibo</h2>
+    <p class="sub">Tira uma foto ou escolhe o PDF/imagem do recibo. A app lê as rubricas e confere cada uma com as regras do RRRGS.</p>
+    <div class="upl">
+      <label><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto<input type="file" accept="image/*" capture="environment" id="camIn"></label>
+      <label><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>PDF ou imagem<input type="file" accept="image/*,application/pdf" multiple id="fileIn"></label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div id="readState"></div>
+    <p class="small" style="margin:10px 0 0"><span id="privNote">PDF digital: o texto é lido diretamente do ficheiro. Foto: a imagem é enviada ao Claude na tua conta para ser lida. Só ficam guardados os valores extraídos, não a imagem.</span> <a href="#" id="demoSlip">Ver exemplo</a> · <a href="#" id="manualSlip">Introduzir à mão</a></p>
+  </div>
+  <div id="slipOut"></div>
+  <div class="card">
+    <h2>Recibos conferidos</h2>
+    <div id="slipHist"></div>
+  </div>
+</section>
+
+<!-- ============ FOLGAS ============ -->
+<section class="view" id="v-fol">
+  <div class="card">
+    <div class="row sp"><h2>Limites do ano</h2><select id="yearSel" style="width:auto;padding:6px 10px;font-size:14px"></select></div>
+    <div id="meters"></div>
+  </div>
+  <div class="card">
+    <div class="row sp"><h2>Registo de convites</h2><button class="btn ghost sm" id="addManual">+ Manual</button></div>
+    <p class="sub">Marca quando o pagamento aparecer no recibo — a app avisa se faltar dinheiro.</p>
+    <div id="invList"></div>
+  </div>
+</section>
+
+<!-- ============ PERFIL ============ -->
+<section class="view" id="v-per">
+  <div class="card">
+    <h2>Perfil</h2>
+    <p class="sub">Copia os valores do teu último recibo (códigos 1001, 1062, 1091).</p>
+    <div class="grid2">
+      <div><label class="f">Função</label><select id="p_rank"><option value="CTE">Comandante</option><option value="OP">Oficial Piloto</option></select></div>
+      <div><label class="f">Frota</label><select id="p_fleet"><option value="WB">WB (A330/A339)</option><option value="NB-MC">NB · médio curso</option><option value="NB-LC">NB · longo curso</option></select></div>
+    </div>
+    <label class="f">VB — Vencimento base (1001) €</label><input id="p_vb" inputmode="decimal">
+    <label class="f">VE — Anuidades técnicas (1062) €</label><input id="p_ve" inputmode="decimal">
+    <div class="toggle"><span class="small"><b>Calcular VS automaticamente</b><br>% de senioridade das regras × VB × anos</span><input type="checkbox" id="p_vsAuto"></div>
+    <div class="grid2">
+      <div><label class="f">VS — Senioridade (1091) €</label><input id="p_vs" inputmode="decimal"></div>
+      <div><label class="f">Anos de senioridade (QT)</label><input id="p_sen" type="number" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Valores unitários</h2>
+    <p class="sub">Valores por dia/unidade.</p>
+    <div class="grid3">
+      <div><label class="f">Per Diem A €</label><input id="p_pdA" inputmode="decimal"></div>
+      <div><label class="f">Per Diem B €</label><input id="p_pdB" inputmode="decimal"></div>
+      <div><label class="f">Feriado €</label><input id="p_hol" inputmode="decimal"></div>
+    </div>
+<p class="small" style="margin-top:10px">Per diems da tabela A-3.2 do RRRGS, preenchidos automaticamente ao mudar função/frota. Plafonds BlockPay/DutyPay da tabela 3.1 (NB/WB, 28–31 dias) aplicados automaticamente.</p>
+  </div>
+  <div class="card">
+    <h2>Fontes</h2>
+    <div id="rulesInfo" class="small" style="margin-bottom:8px"></div>
+    <p class="small">RRRGS (ROV 30 OCT 23) cl. 2.ª tabela 3.1, 9.ª, 13.ª-B, anexo 3 tabela A-3.2; SPAC Knowledge Base (convites em folga/férias; limites Block/Duty Pay). Valores confirmados ao cêntimo contra recibos reais de 2025–2026. Estimativas brutas — IRS e Segurança Social não incluídos. Não é uma ferramenta oficial da TAP nem do SPAC.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-v="sim" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"/></svg>Simular</button>
+  <button data-v="sal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Salário</button>
+  <button data-v="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Recibo</button>
+  <button data-v="fol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>Folgas<span id="navBadge"></span></button>
+  <button data-v="per"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*ENGINE*/
+/*VERIFY*/
+</script>
+<script>
+const E = Engine;
+const eur = new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
+const € = (v)=>eur.format(v||0);
+const $ = (id)=>document.getElementById(id);
+const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const num = (s)=>{ if(s===''||s==null) return 0; const v=parseFloat(String(s).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')); return isNaN(v)?0:v; };
+
+// ---------- state ----------
+const DEFAULT = {
+  profile:{rank:'CTE',fleet:'WB',vb:8878.41,ve:3857.36,vs:3196.32,vsAuto:false,seniority:24,pdA:300,pdB:180,holiday:425},
+  invites:[],
+  slips:[],
+  rosters:{},
+  simMode:'invite',
+  draft:null,
+};
+let S = JSON.parse(JSON.stringify(DEFAULT));
+const pc=(x)=>String(Math.round(x*1000)/10).replace('.',',')+'%';
+const HOSTED=!window.claude; // a correr no teu servidor (não no claude.ai)
+// Per diem e feriado vêm das regras em vigor, a não ser que o piloto os tenha alterado à mão
+const profileEng = ()=>{const p=S.profile; const R=E.R(); const pd=(R.per_diem[p.rank]||R.per_diem.CTE)[p.fleet]||R.per_diem.CTE.WB;
+  return {...p, fleetGroup:String(p.fleet).startsWith('NB')?'NB':'WB', pdA:p.pdCustom?p.pdA:pd.A, pdB:p.pdCustom?p.pdB:pd.B, holiday:p.holCustom?p.holiday:R.feriado_valor};};
+
+// ---------- persistence: conta Claude (privado) com fallback local ----------
+let dbRef=null, saving=false, pending=false, saveTimer=null;
+function lsGet(){try{return JSON.parse(localStorage.getItem('folgaplus')||'null')}catch(e){return null}}
+function lsSet(){try{localStorage.setItem('folgaplus',JSON.stringify(S))}catch(e){}}
+function setSync(on,txt){$('syncDot').classList.toggle('on',on);$('syncTxt').textContent=txt;}
+function persist(){ lsSet(); clearTimeout(saveTimer); saveTimer=setTimeout(flush,700); }
+async function flush(){
+  if(!dbRef) return;
+  if(saving){pending=true;return;}
+  saving=true;
+  try{ await dbRef.set({state:JSON.stringify(S),updated:new Date().toISOString()}); setSync(true,'Guardado na tua conta · sincroniza entre dispositivos'); }
+  catch(e){ setSync(false,'Guardado só neste dispositivo'); if(e&&e.code==='invalid_argument') dbRef=null; }
+  saving=false; if(pending){pending=false;flush();}
+}
+function merge(saved){ if(!saved) return; S={...DEFAULT,...saved,profile:{...DEFAULT.profile,...(saved.profile||{})},invites:saved.invites||[],slips:saved.slips||[],rosters:saved.rosters||{}}; }
+
+merge(lsGet());
+setSync(false,'Guardado neste dispositivo');
+(async()=>{
+  if(!window.claude||!claude.use) return;
+  const timer=setTimeout(()=>setSync(false,'Guardado só neste dispositivo'),10000);
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user){clearTimeout(timer);return;}
+    const id=await user.id(); if(!id){clearTimeout(timer);return;}
+    dbRef=db.doc('data/users/'+id+'/state');
+    const snap=await dbRef.get(); clearTimeout(timer);
+    if(snap.exists){ const d=snap.data(); try{merge(JSON.parse(d.state)); lsSet(); renderAll(true);}catch(e){} setSync(true,'Guardado na tua conta · sincroniza entre dispositivos'); }
+    else { setSync(true,'Ligado à tua conta'); flush(); }
+  }catch(e){clearTimeout(timer); setSync(false,'Guardado só neste dispositivo');}
+})();
+
+// ---------- nav ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  window.scrollTo(0,0);
+  if(b.dataset.v==='sal') renderSalary();
+  if(b.dataset.v==='fol') renderFolgas();
+  if(b.dataset.v==='rec') renderSlipHist();
+});
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800);}
+
+// ---------- SIMULAR ----------
+const ACTS=[['FLIGHT','Voo (comando)'],['XCREW','Extra-crew / posic.'],['LAYOVER','Estadia'],['NONE','Sem atividade']];
+function today(){const d=new Date();return d.toISOString().slice(0,10);}
+function ensureDraft(){
+  if(!S.draft) S.draft={start:today(),days:[{planned:'OFF',act:'FLIGHT',duty:'',holiday:false}],blockMonth:'',vacDays:''};
+}
+function dateOf(i){const d=new Date(S.draft.start+'T12:00:00');d.setDate(d.getDate()+i);return d;}
+for(let i=1;i<=14;i++){const o=document.createElement('option');o.value=i;o.textContent=i+(i===1?' dia':' dias');$('nDays').appendChild(o);}
+
+function renderDays(){
+  ensureDraft(); const dr=S.draft;
+  $('startDate').value=dr.start; $('nDays').value=dr.days.length;
+  $('blockMonth').value=dr.blockMonth||''; $('dutyMonth').value=dr.dutyMonth||''; $('vacDays').value=dr.vacDays||'';
+  $('days').innerHTML=dr.days.map((d,i)=>{
+    const dt=dateOf(i); const off=d.planned==='OFF'; const needDuty=d.act==='FLIGHT'||d.act==='XCREW';
+    return `<div class="card day ${off?'off':''}" style="padding:12px">
+      <div class="day-h"><b>${WD[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0,3)}</b>
+        <div class="chips">
+          <button class="chip off ${off?'on':''}" data-i="${i}" data-k="planned" data-val="OFF">OFF planeado</button>
+          <button class="chip ${!off?'on':''}" data-i="${i}" data-k="planned" data-val="WORK">Dia normal</button>
+        </div></div>
+      <div class="chips">${ACTS.map(([k,l])=>`<button class="chip ${d.act===k?'on':''}" data-i="${i}" data-k="act" data-val="${k}">${l}</button>`).join('')}</div>
+      ${needDuty?`<div class="grid2" style="margin-top:8px"><div><label class="f">Duty neste dia (hh:mm)</label><input class="duty mono" data-i="${i}" value="${d.duty||''}" placeholder="ex: 11:30" inputmode="decimal"></div>
+        <div class="toggle" style="padding-top:26px"><span class="small">Feriado</span><input type="checkbox" class="hol" data-i="${i}" ${d.holiday?'checked':''}></div></div>`:''}
+    </div>`;}).join('');
+  document.querySelectorAll('#days .chip').forEach(c=>c.onclick=()=>{dr.days[c.dataset.i][c.dataset.k]=c.dataset.val;persist();renderDays();renderResult();});
+  document.querySelectorAll('#days .duty').forEach(inp=>inp.oninput=()=>{dr.days[inp.dataset.i].duty=inp.value;persist();renderResult();});
+  document.querySelectorAll('#days .hol').forEach(inp=>inp.onchange=()=>{dr.days[inp.dataset.i].holiday=inp.checked;persist();renderResult();});
+}
+$('startDate').onchange=e=>{S.draft.start=e.target.value||today();persist();renderDays();renderResult();};
+$('nDays').onchange=e=>{const n=+e.target.value;const d=S.draft.days;while(d.length<n)d.push({planned:'OFF',act:'LAYOVER',duty:'',holiday:false});d.length=n;persist();renderDays();renderResult();};
+$('blockMonth').oninput=e=>{S.draft.blockMonth=e.target.value;persist();renderResult();};
+$('dutyMonth').oninput=e=>{S.draft.dutyMonth=e.target.value;persist();renderResult();};
+$('vacDays').oninput=e=>{S.draft.vacDays=e.target.value;persist();renderResult();};
+$('exampleBtn').onclick=()=>{
+  // Exemplo: rotação LIS→OPO→GRU→OPO→LIS com 7 OFF (duty total 27:46 da escala; divisão por dia ilustrativa)
+  const d=new Date();d.setDate(d.getDate()+((5-d.getDay()+7)%7||7));
+  S.draft={start:d.toISOString().slice(0,10),blockMonth:'',vacDays:'',days:[
+    {planned:'OFF',act:'XCREW',duty:'1:30'},{planned:'OFF',act:'FLIGHT',duty:'11:30'},
+    {planned:'OFF',act:'LAYOVER',duty:''},{planned:'OFF',act:'LAYOVER',duty:''},{planned:'OFF',act:'LAYOVER',duty:''},
+    {planned:'OFF',act:'FLIGHT',duty:'11:46'},{planned:'OFF',act:'XCREW',duty:'3:00'}]};
+  persist();renderDays();renderResult();toast('Exemplo carregado — ajusta os duties da escala');
+};
+
+function line(l,sub,v,cls=''){return `<div class="line"><div class="l">${l}${sub?`<small>${sub}</small>`:''}</div><div class="v ${cls}">${v}</div></div>`;}
+let lastSim=null;
+function renderResult(){
+  const dr=S.draft; E.at(dr.start); const RR=E.R(); const p=profileEng();
+  const s=E.simulateInvite(p,dr.days); lastSim=s;
+  const start=new Date(dr.start+'T12:00:00'); const year=start.getFullYear();
+  const lim=E.limits(S.invites.filter(i=>i.start!==dr.start),year,{start:dr.start});
+  const already=S.invites.some(i=>i.start===dr.start);
+  const vac=Math.max(0,Math.round(num(dr.vacDays)));
+  const vacAmt=E.r2(vac*p.vb*RR.ferias_cedidas_pct);
+  // BlockPay
+  let bp=null; const bm=E.parseHM(dr.blockMonth), dm=E.parseHM(dr.dutyMonth);
+  const dim=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
+  if(bm>0||dm>0) bp=E.payPlafond(p,bm,dm,dim);
+  const bpAmt=bp?bp.total:0;
+
+  // limites
+  const after=lim.dutyDays+s.offDaysWithDuty; const over=Math.max(0,after-lim.capDays);
+  const afterMax=lim.dutyDays+lim.layDays+s.offDaysWithDuty+s.offLayover;
+  const capLeft=Math.max(0,lim.capDays-lim.dutyDays);
+  const dutyRows=s.rows.filter(r=>r.off&&r.dutyMin>0);
+  const lost=E.r2(dutyRows.slice(capLeft).reduce((t,r)=>t+r.hoursAmt+r.dayAmt,0));
+  const capLeftMax=Math.max(0,capLeft-s.offDaysWithDuty);
+  const layPaid=E.r2(Math.min(s.offLayover,capLeftMax)*s.dayAdd);
+  const min=E.r2(s.min-lost+vacAmt+bpAmt), max=E.r2(s.min-lost+layPaid+vacAmt+bpAmt);
+  const alerts=[];
+  if(s.offDaysWithDuty===0 && s.offTotal===0) alerts.push(['info','Nenhum dia está marcado como OFF planeado — sem pagamento 13-B. Só per diems (e BlockPay, se ultrapassares o limite).']);
+  if(over>0){
+    const okDays=Math.max(0,s.offDaysWithDuty-over);
+    const ratio=s.offDaysWithDuty?okDays/s.offDaysWithDuty:0;
+    alerts.push(['bad',`<b>Ultrapassa o limite anual de ${lim.capDays} folgas pagas.</b> Já tens ${lim.dutyDays} em ${year}; este convite usa ${s.offDaysWithDuty}. <b>${over} dia(s)</b> ficam acima do máximo: nem os ${pc(RR.folga_dia_pct)} nem as horas desses dias são pagos pela 13-B (n.º 6 a). O total acima já exclui ~${€(lost)} que deixarias de receber. Antes de aceitar, pede ao operador que clarifique os termos do convite.`]);
+  } else if(afterMax>lim.capDays && s.offTotal>0) alerts.push(['warn',`Se a TAP contar também as folgas em estadia, ficas com <b>${afterMax} de ${lim.capDays}</b> folgas pagas em ${year} — acima do máximo. Confirma como o convite vai ser registado.`]);
+  else if(after>=lim.capDays-2 && s.offDaysWithDuty>0) alerts.push(['warn',`Depois deste convite ficas com <b>${after} de ${lim.capDays}</b> folgas pagas em ${year}. Restam ${lim.capDays-after}.`]);
+  if(s.offTotal>0 && lim.invQ>=lim.capInv) alerts.push(['bad',`Já tens <b>${lim.invQ} convites</b> aceites no ${lim.quarter}.º trimestre — o AE limita a ${lim.capInv} por trimestre (RRRGS 13.ª-B n.º 6 a).`]);
+  if(vac>0 && lim.vacDays+vac>lim.capVac) alerts.push(['bad',`Férias cedidas: ${lim.vacDays}+${vac} ultrapassa o máximo de ${lim.capVac} dias por ano civil (e por período de férias).`]);
+  if(s.offLayover>0) alerts.push(['warn',`<b>${s.offLayover} dia(s) OFF em estadia</b>: os ${pc(RR.folga_dia_pct)} do VB por folga disponibilizada podem ou não ser contado pela TAP nestes dias. O valor mínimo exclui-os; o máximo inclui-os. Guarda a escala original e o convite para conferires no recibo.`]);
+  const missingDuty=dr.days.some(d=>(d.act==='FLIGHT'||d.act==='XCREW')&&d.planned==='OFF'&&!E.parseHM(d.duty));
+  if(missingDuty) alerts.push(['warn','Falta o <b>duty</b> em pelo menos um dia OFF com serviço — o valor está subestimado.']);
+
+  const nm=new Date(start.getFullYear(),start.getMonth()+1,1);
+  $('result').innerHTML=`
+  <div class="card total">
+    <div class="small" style="color:#cfd8e6">Extra bruto estimado</div>
+    <div class="big mono">${min===max?€(min):€(min)}</div>
+    <div class="range">${min!==max?`até <b class="mono">${€(max)}</b> se contarem as folgas em estadia · `:''}pago no recibo de ${MONTHS[nm.getMonth()]}</div>
+  </div>
+  ${alerts.map(([c,t])=>`<div class="alert ${c}">${t}</div>`).join('')}
+  <div class="card">
+    <h2>Detalhe</h2>
+    ${line(`Horas em folga · ${pc(RR.folga_hora_pct)} VB`,`${E.fmtHM(s.offDutyMin)} de duty em dias OFF × ${€(s.hourly)}/h`,€(s.hoursAmt))}
+    ${line(`Folgas disponibilizadas · ${pc(RR.folga_dia_pct)} VB`,`${s.offDaysWithDuty} dia(s) OFF com serviço × ${€(s.dayAdd)}`,€(s.daysSure))}
+    ${s.offLayover?line(`Folgas em estadia · ${pc(RR.folga_dia_pct)} VB <span class="tag w">a confirmar</span>`,`${s.offLayover} × ${€(s.dayAdd)}`,€(s.daysLayover)):''}
+    ${line('Per Diem A',`${s.pdA} dia(s) com voo/extra-crew × ${€(p.pdA)}`,€(s.pdA*p.pdA))}
+    ${line('Per Diem B',`${s.pdB} dia(s) de estadia × ${€(p.pdB)}`,€(s.pdB*p.pdB))}
+    ${s.holidays?line('Feriados',`${s.holidays} × ${€(p.holiday)}`,€(s.hol)):''}
+    ${vac?line(`Férias cedidas · ${pc(RR.ferias_cedidas_pct)} VB`,`${vac} × ${€(p.vb*RR.ferias_cedidas_pct)} · pago no mês da cedência · +5 h block ao limite de planeamento por dia`,€(vacAmt)):''}
+    ${bp?(()=>{const x=bp[bp.best];const nm2=bp.best==='duty'?'DutyPay':'BlockPay';const oth=bp.best==='duty'?bp.block:bp.duty;
+      return line(nm2+' do mês',`Plafond ${p.fleetGroup} ${dim} dias: L1 ${E.fmtHM(x.L1)} · L2 ${E.fmtHM(x.L2)} — ${E.fmtHM(x.over1)} a ${pc(RR.limite1_pct)}${x.over2?` + ${E.fmtHM(x.over2)} a ${pc(RR.limite2_pct)}`:''}${(bm>0&&dm>0)?` · mais favorável que ${bp.best==='duty'?'BlockPay':'DutyPay'} (${€(oth.total)})`:''}`,€(bpAmt));})():''}
+  </div>
+  <div class="card">
+    <h2>Por dia</h2>
+    ${s.rows.map((r,i)=>{const dt=dateOf(i);const amt=r.hoursAmt+r.dayAmt+(r.pd==='A'?p.pdA:r.pd==='B'?p.pdB:0);
+      return line(`${WD[dt.getDay()]} ${dt.getDate()} · ${ACTS.find(a=>a[0]===r.act)[1]}`,
+        `${r.off?'OFF':'dia normal'}${r.dutyMin?` · duty ${E.fmtHM(r.dutyMin)}`:''}${r.pd?` · Per Diem ${r.pd}`:''}${r.dayAmtIfLayover?` · +${€(r.dayAmtIfLayover)} se contar`:''}`,€(amt));}).join('')}
+  </div>
+  <div class="card">
+    <button class="btn green" id="saveInv">${already?'Atualizar no registo de folgas':'Guardar no registo de folgas'}</button>
+    <p class="small" style="margin:8px 0 0">Guarda os dias usados para controlar o limite anual e conferir o recibo.</p>
+  </div>`;
+  $('saveInv').onclick=saveInvite;
+  updateBadge();
+}
+
+function saveInvite(){
+  const s=lastSim; const dr=S.draft; S.invites=S.invites.filter(i=>i.start!==dr.start); const start=new Date(dr.start+'T12:00:00');
+  const end=dateOf(dr.days.length-1); const vac=Math.max(0,Math.round(num(dr.vacDays)));
+  E.at(dr.start); const vr=E.R().ferias_cedidas_pct; const p=profileEng();
+  const nm=new Date(start.getFullYear(),start.getMonth()+1,1);
+  S.invites.push({id:Date.now().toString(36),kind:'INVITE',year:start.getFullYear(),start:dr.start,end:end.toISOString().slice(0,10),
+    offDaysWithDuty:s.offDaysWithDuty,offLayover:s.offLayover,dutyMin:s.offDutyMin,vacationDays:vac,
+    expectedMin:E.r2(s.hoursAmt+s.daysSure+vac*p.vb*vr),expectedMax:E.r2(s.hoursAmt+s.daysSure+s.daysLayover+vac*p.vb*vr),
+    perDiem:s.perDiem,payMonth:nm.getFullYear()+'-'+String(nm.getMonth()+1).padStart(2,'0'),paid:null,paidAmt:'',paidDays:''});
+  persist(); toast('Guardado no registo'); renderResult();
+}
+
+// ---------- SALÁRIO ----------
+function renderSalary(){
+  E.at(); const RR=E.R(); const p=profileEng(); const r=E.rb(p);
+  $('rbBig').textContent=€(r.rb);
+  const pct=(x)=>r.rb?Math.round(x/r.rb*100)+'%':'';
+  $('fixedComps').innerHTML=[
+    ['1001','VB · Vencimento base (de categoria)',r.vb,'A base de quase todos os extras: as percentagens de folgas, BlockPay e férias cedidas são calculadas sobre o VB, não sobre o RB.'],
+    ['1062','VE · Anuidades técnicas (vencimento de exercício)',r.ve,'Componente ligada às anuidades técnicas. Sobe com progressões; a TAP pode pagar retroativos (ex.: regularização de 2 meses no recibo seguinte).'],
+    ['1091','VS · Senioridade PNT',r.vs,`${pc(RR.senioridade_pct)} do VB por cada ano de senioridade (QT no recibo). Nova senioridade vence-se no dia 1 do mês em que completas o ano.`],
+  ].map(([c,t,v,d])=>`<div class="comp"><div class="row sp"><div><span class="code">${c}</span><b>${t}</b></div><span class="mono" style="font-weight:600">${€(v)}</span></div>
+    <div class="meter"><div class="bar"><div class="fill" style="width:${pct(v)}"></div></div></div><p>${d}</p></div>`).join('');
+  const P30=E.payPlafond(p,0,0,30),P31=E.payPlafond(p,0,0,31);
+  $('unitTable').innerHTML=[
+    [`1 hora de duty em folga (${pc(RR.folga_hora_pct)} VB)`,p.vb*RR.folga_hora_pct],
+    [`1 folga disponibilizada (${pc(RR.folga_dia_pct)} VB)`,p.vb*RR.folga_dia_pct],
+    [`1 dia de férias cedido (${pc(RR.ferias_cedidas_pct)} VB)`,p.vb*RR.ferias_cedidas_pct],
+    [`1 hora BlockPay acima do Limite 1 (${pc(RR.limite1_pct)} VB)`,p.vb*RR.limite1_pct],
+    [`1 hora BlockPay acima do Limite 2 (${pc(RR.limite2_pct)} VB)`,p.vb*RR.limite2_pct],
+    ['Per Diem A (dia com voo/extra-crew)',p.pdA],
+    ['Per Diem B (dia de estadia)',p.pdB],
+    ['Feriado',p.holiday],
+  ].map(([l,v])=>`<tr><td>${l}</td><td>${€(v)}</td></tr>`).join('')+
+  `<tr><td class="small">Plafond Block ${p.fleetGroup} 30 / 31 dias (L1–L2)</td><td class="small">${E.fmtHM(P30.block.L1)}–${E.fmtHM(P30.block.L2)} / ${E.fmtHM(P31.block.L1)}–${E.fmtHM(P31.block.L2)}</td></tr>`+
+  `<tr><td class="small">Plafond Duty ${p.fleetGroup} 30 / 31 dias (L1–L2)</td><td class="small">${E.fmtHM(P30.duty.L1)}–${E.fmtHM(P30.duty.L2)} / ${E.fmtHM(P31.duty.L1)}–${E.fmtHM(P31.duty.L2)}</td></tr>`;
+  $('varComps').innerHTML=[
+    ['2182','Venc. horário folgas',`Horas de duty coincidentes com folga × ${pc(RR.folga_hora_pct)} VB (cl. 13.ª-B). Pago no mês seguinte. Estas horas NÃO contam para block/duty credit.`],
+    ['2171','Med. Compens. PNT-Folgas',`${pc(RR.folga_dia_pct)} do VB por cada folga disponibilizada (QT = nº de folgas), pago no mês seguinte. Máximo de ${RR.max_folgas_ano} folgas pagas por ano e ${RR.max_convites_trimestre} convites aceites por trimestre. As folgas usadas perdem-se e não são reprogramadas.`],
+    ['2172','Med. Compens. PNT-Férias',`Férias cedidas ao planeamento: ${pc(RR.ferias_cedidas_pct)} VB por dia, pago no mês da cedência, mesmo que a TAP acabe por não usar os dias. Máximo de ${RR.max_ferias_cedidas_ano} dias por período de férias e por ano.`],
+    ['2407','Limite 1 BlockPay VB/H',`Horas acima do plafond mensal × ${pc(RR.limite1_pct)} VB (Limite 2: ${pc(RR.limite2_pct)}). Conta-se block-pay ou duty-pay, o que for mais favorável. QT são as horas acima do limite, não as horas voadas. PER. indica o mês da atividade.`],
+    ['2375','Per Diem A','Dias com apresentação, voo ou deslocação (inclui extra-crew/dead-head). Se A e B coincidem, prevalece A.'],
+    ['2369','Per Diem B','Dias de permanência em estadia fora da base.'],
+    ['2419','Compensação Feriado PNT','Valor fixo por feriado trabalhado.'],
+    ['2006','Subsídio de férias','Pagamento anual extraordinário — não é salário mensal.'],
+    ['2258','E-Learning PNT','Formação remunerada à parte.'],
+    ['—','Descontos','Segurança Social 11%, IRS (depende de titulares/dependentes), seguro de saúde, sindicato. Esta app mostra valores brutos.'],
+  ].map(([c,t,d])=>`<div class="comp"><span class="code">${c}</span><b>${t}</b><p>${d}</p></div>`).join('');
+}
+
+// ---------- FOLGAS ----------
+function meter(label,used,cap,unit){
+  const pc=Math.min(100,used/cap*100); const cls=used>cap?'b':used>=cap-1?'w':'';
+  return `<div class="meter"><div class="lbl"><span>${label}</span><b class="mono">${used} / ${cap}${unit||''}</b></div><div class="bar"><div class="fill ${cls}" style="width:${pc}%"></div></div></div>`;
+}
+function renderFolgas(){
+  const years=[...new Set([new Date().getFullYear(),...S.invites.map(i=>i.year)])].sort((a,b)=>b-a);
+  const ys=$('yearSel'); const cur=+ys.value||new Date().getFullYear();
+  ys.innerHTML=years.map(y=>`<option ${y===cur?'selected':''}>${y}</option>`).join('');
+  const y=+ys.value; E.at(y===new Date().getFullYear()?undefined:y+'-07-01'); const lim=E.limits(S.invites,y,{start:new Date().toISOString().slice(0,10)});
+  const CD=lim.capDays;
+  let html=meter('Folgas pagas pela 13-B',lim.dutyDays,CD)+(lim.layDays?`<p class="small" style="margin:-2px 0 6px">+ ${lim.layDays} folga(s) em estadia, se a TAP as contar → ${lim.dutyDays+lim.layDays}/${CD}</p>`:'')+meter('Dias de férias cedidos',lim.vacDays,lim.capVac)+(y===new Date().getFullYear()?meter(`Convites aceites no ${lim.quarter}.º trimestre`,lim.invQ,lim.capInv):'');
+  if(lim.dutyDays>CD) html+=`<div class="alert bad">Passaste o máximo de ${CD} folgas pagas. As folgas acima do limite não são pagas pela 13-B — confirma no recibo e fala com o SPAC se faltar algo.</div>`;
+  else if(lim.dutyDays+lim.layDays>=CD-2) html+=`<div class="alert warn">Restam entre ${Math.max(0,CD-lim.dutyDays-lim.layDays)} e ${CD-lim.dutyDays} folgas pagas este ano. Antes de aceitar um convite longo, simula-o para ver se cabe.</div>`;
+  else html+=`<div class="alert ok">Restam <b>${CD-lim.dutyDays}</b> folgas pagas em ${y}.</div>`;
+  $('meters').innerHTML=html;
+  const list=S.invites.filter(i=>i.year===y).sort((a,b)=>b.start.localeCompare(a.start));
+  const now=new Date(); const curYM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  $('invList').innerHTML=list.length?list.map(i=>{
+    const [py,pm]=i.payMonth.split('-'); const due=i.payMonth<=curYM;
+    let st=i.paid===true?'<span class="tag ok">pago</span>':i.paid===false?'<span class="tag b">não pago</span>':due?'<span class="tag w">confirmar recibo</span>':'<span class="tag">a aguardar</span>';
+    let diff='';
+    if(i.paid===true && i.paidAmt!==''){const d=E.r2(num(i.paidAmt)-i.expectedMin); if(d<-1) diff=`<div class="alert bad">Recebido ${€(num(i.paidAmt))} — faltam ~${€(-d)} face ao mínimo esperado. Verifica as rubricas 2182/2171 e reclama se necessário.</div>`; else diff=`<div class="alert ok">Recebido ${€(num(i.paidAmt))} — de acordo com o esperado.</div>`;}
+    const s=new Date(i.start+'T12:00:00'),e=new Date(i.end+'T12:00:00');
+    return `<div class="inv"><div class="row sp"><b>${s.getDate()} ${MONTHS[s.getMonth()].slice(0,3)} → ${e.getDate()} ${MONTHS[e.getMonth()].slice(0,3)}</b>${st}</div>
+      <div class="small" style="margin:4px 0 8px">${i.offDaysWithDuty} dia(s) OFF com serviço · ${E.fmtHM(i.dutyMin||0)} duty${i.offLayover?` · ${i.offLayover} OFF em estadia`:''}${i.vacationDays?` · ${i.vacationDays} férias cedidas`:''}</div>
+      <div class="row sp"><span class="small">Esperado (2182+2171${i.vacationDays?'+2172':''}) em ${MONTHS[+pm-1]} ${py}</span><b class="mono">${€(i.expectedMin)}${i.expectedMax>i.expectedMin?` – ${€(i.expectedMax)}`:''}</b></div>
+      ${diff}
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-check="${i.id}">Conferir recibo</button><button class="btn ghost sm" data-del="${i.id}" style="color:var(--bad)">Apagar</button></div></div>`;
+  }).join(''):'<p class="small">Ainda sem convites guardados. Simula um convite e toca em “Guardar no registo”.</p>';
+  document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>openCheck(b.dataset.check));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>openDel(b.dataset.del));
+  updateBadge();
+}
+$('yearSel').onchange=renderFolgas;
+function modal(html){$('sheet').innerHTML=html;$('modal').classList.add('on');}
+function closeModal(){$('modal').classList.remove('on');}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+function openCheck(id){
+  const i=S.invites.find(x=>x.id===id);
+  modal(`<h2 style="margin:0 0 6px">Conferir recibo</h2><p class="small">Soma as rubricas <b>2182 Venc. horário folgas</b> + <b>2171 Med. Compens. PNT-Folgas</b>${i.vacationDays?' + <b>2172 Férias</b>':''} com PER. deste mês.</p>
+    <label class="f">Valor total recebido €</label><input id="m_amt" inputmode="decimal" value="${i.paidAmt||''}" placeholder="ex: 9.877,55">
+    <div class="grid2" style="margin-top:14px"><button class="btn green" id="m_ok">Guardar como pago</button><button class="btn ghost" id="m_no">Não apareceu</button></div>`);
+  $('m_ok').onclick=()=>{i.paid=true;i.paidAmt=$('m_amt').value;persist();closeModal();renderFolgas();};
+  $('m_no').onclick=()=>{i.paid=false;persist();closeModal();renderFolgas();};
+}
+function openDel(id){
+  modal(`<h2 style="margin:0 0 6px">Apagar este registo?</h2><p class="small">Deixa de contar para os limites anuais.</p>
+  <div class="grid2" style="margin-top:14px"><button class="btn" id="m_y" style="background:var(--bad)">Apagar</button><button class="btn ghost" id="m_n">Cancelar</button></div>`);
+  $('m_y').onclick=()=>{S.invites=S.invites.filter(x=>x.id!==id);persist();closeModal();renderFolgas();};
+  $('m_n').onclick=closeModal;
+}
+$('addManual').onclick=()=>{
+  modal(`<h2 style="margin:0 0 6px">Adicionar manualmente</h2><p class="small">Para convites já feitos antes de usares a app.</p>
+  <div class="grid2"><div><label class="f">Data início</label><input type="date" id="a_s" value="${today()}"></div><div><label class="f">Data fim</label><input type="date" id="a_e" value="${today()}"></div></div>
+  <div class="grid3"><div><label class="f">Dias OFF c/ serviço</label><input id="a_d" type="number" value="1"></div><div><label class="f">Duty total</label><input id="a_h" placeholder="hh:mm"></div><div><label class="f">Férias cedidas</label><input id="a_v" type="number" value="0"></div></div>
+  <button class="btn green" id="a_ok" style="margin-top:14px">Adicionar</button>`);
+  $('a_ok').onclick=()=>{const p=profileEng();const s=new Date($('a_s').value+'T12:00:00');const d=+$('a_d').value||0,v=+$('a_v').value||0,h=E.parseHM($('a_h').value);
+    const nm=new Date(s.getFullYear(),s.getMonth()+1,1);E.at($('a_s').value);const RR=E.R();const exp=E.r2(h/60*p.vb*RR.folga_hora_pct+d*p.vb*RR.folga_dia_pct+v*p.vb*RR.ferias_cedidas_pct);
+    S.invites.push({id:Date.now().toString(36),kind:'INVITE',year:s.getFullYear(),start:$('a_s').value,end:$('a_e').value||$('a_s').value,offDaysWithDuty:d,offLayover:0,dutyMin:h,vacationDays:v,expectedMin:exp,expectedMax:exp,perDiem:0,payMonth:nm.getFullYear()+'-'+String(nm.getMonth()+1).padStart(2,'0'),paid:null,paidAmt:''});
+    persist();closeModal();renderFolgas();};
+};
+function updateBadge(){
+  const now=new Date(); const curYM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const n=S.invites.filter(i=>i.paid==null&&i.payMonth<=curYM).length;
+  $('navBadge').innerHTML=n?` <span style="background:var(--warn);color:#fff;border-radius:99px;padding:0 6px;font-size:10px">${n}</span>`:'';
+}
+
+// ---------- PERFIL ----------
+const PF=[['p_rank','rank','s'],['p_fleet','fleet','s'],['p_vb','vb','n'],['p_ve','ve','n'],['p_vs','vs','n'],['p_sen','seniority','n'],['p_pdA','pdA','n'],['p_pdB','pdB','n'],['p_hol','holiday','n']];
+const fmtIn=(v)=>String(v).replace('.',',');
+function renderProfile(){
+  const p=S.profile;
+  E.at(); const q=profileEng(); PF.forEach(([id,k,t])=>{$(id).value=t==='n'?fmtIn(['pdA','pdB','holiday'].includes(k)?q[k]:p[k]):p[k];});
+  renderRulesInfo();
+  $('p_vsAuto').checked=!!p.vsAuto; $('p_vs').disabled=!!p.vsAuto;
+  if(p.vsAuto) $('p_vs').value=fmtIn(E.rb(profileEng()).vs);
+}
+PF.forEach(([id,k,t])=>{$(id).addEventListener(t==='s'?'change':'input',()=>{
+  S.profile[k]=t==='n'?num($(id).value):$(id).value;
+  if(id==='p_fleet'||id==='p_rank'){ S.profile.pdCustom=false; const q=profileEng(); $('p_pdA').value=fmtIn(q.pdA);$('p_pdB').value=fmtIn(q.pdB); }
+  if(id==='p_pdA'||id==='p_pdB') S.profile.pdCustom=true;
+  if(id==='p_hol') S.profile.holCustom=true;
+  if(S.profile.vsAuto && (k==='vb'||k==='seniority')) $('p_vs').value=fmtIn(E.rb(profileEng()).vs);
+  persist(); renderResult();
+});});
+$('p_vsAuto').onchange=e=>{S.profile.vsAuto=e.target.checked;renderProfile();persist();renderResult();};
+
+function renderAll(){ ensureDraft(); renderProfile(); renderDays(); renderResult(); renderSalary(); renderFolgas(); renderSlipHist(); if(typeof setSimMode==='function') setSimMode(S.simMode||'invite',false); }
+/*RECIBO*/
+/*ESCALA*/
+if(HOSTED){ const pn=document.getElementById('privNote'); if(pn) pn.textContent='A foto ou o PDF é enviado ao servidor para ser lido com IA e não é guardado. Só os valores extraídos ficam no teu telemóvel.'; }
+function renderRulesInfo(){
+  const rs=E.ruleset(); const el=$('rulesInfo'); if(!el) return;
+  el.innerHTML=`<b>Regras em uso:</b> ${rs.name} · desde ${rs.valid_from.split('-').reverse().join('/')}${rs.valid_to?` até ${rs.valid_to.split('-').reverse().join('/')}`:''}<br>${HOSTED?(window.__rulesFrom==='server'?'Atualizadas pelo servidor.':'A usar a última cópia guardada no telemóvel.'):'Valores incluídos na app.'}`;
+}
+let serverReader=false;
+// Endereço da API: definido em config.js (versão Cloudflare Pages); vazio = mesmo servidor
+const API=String(window.FOLGA_API_URL||'').replace(/\/$/,'');
+function showAnn(items){ $('annBox').innerHTML=(items||[]).map(x=>`<div class="alert ${x.level==='warn'?'warn':'info'}"><b>${String(x.title).replace(/</g,'&lt;')}</b>${x.body?`<br>${String(x.body).replace(/</g,'&lt;')}`:''}</div>`).join(''); }
+function fetchT(url,ms){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t)); }
+async function bootHosted(){
+  // 1) Arranca logo com a última cópia guardada (o servidor gratuito pode estar a acordar ~1 min)
+  try{ const c=JSON.parse(localStorage.getItem('folgaplus_rules')||'null'); if(c&&c.rulesets){E.setRulesets(c.rulesets);window.__rulesFrom='cache';} }catch(e){}
+  try{ showAnn(JSON.parse(localStorage.getItem('folgaplus_ann')||'[]')); }catch(e){}
+  renderAll();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // 2) Atualiza em segundo plano
+  try{
+    const r=await fetchT(API+'/api/v1/rules',90000);
+    if(r.ok){ const j=await r.json(); if(j.rulesets&&j.rulesets.length){ E.setRulesets(j.rulesets); window.__rulesFrom='server'; try{localStorage.setItem('folgaplus_rules',JSON.stringify(j))}catch(e){} } }
+    const [a,st]=await Promise.all([fetchT(API+'/api/v1/announcements',30000),fetchT(API+'/api/v1/status',30000)]);
+    if(a.ok){ const items=await a.json(); showAnn(items); try{localStorage.setItem('folgaplus_ann',JSON.stringify(items))}catch(e){} }
+    if(st.ok){ serverReader=!!(await st.json()).payslip_reader; }
+    renderAll();
+  }catch(e){ renderRulesInfo(); }
+}
+renderAll();
+if(HOSTED) bootHosted();
+</script>
+</body>
+</html>
